@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Rojo
+        uses: roblox/setup-rojo@v2
+        with:
+          version: 7.8.0
+
+      - name: Set up Luau
+        run: |
+          curl -fsSL https://github.com/luau-lang/luau/releases/latest/download/luau-ubuntu.zip -o /tmp/luau.zip
+          unzip -o /tmp/luau.zip -d /tmp/luau
+          chmod +x /tmp/luau/luau*
+          echo "/tmp/luau" >> "$GITHUB_PATH"
+
+      - name: Set up StyLua
+        run: |
+          curl -fsSL https://github.com/JohnnyMorganz/StyLua/releases/latest/download/stylua-linux-x86_64.zip -o /tmp/stylua.zip
+          unzip -o /tmp/stylua.zip -d /tmp/stylua
+          chmod +x /tmp/stylua/stylua
+          echo "/tmp/stylua" >> "$GITHUB_PATH"
+
+      - name: Check formatting
+        run: stylua --check src tests
+
+      - name: Run progression tests
+        run: luau tests/run.lua
+
+      - name: Parse all Luau sources
+        run: |
+          while IFS= read -r -d '' file; do
+            luau-compile "$file" >/dev/null
+          done < <(find src tests -name '*.lua' -print0)
+
+      - name: Build Roblox place
+        run: rojo build default.project.json --output build-a-universe.rbxlx
