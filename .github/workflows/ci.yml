@@ -15,20 +15,22 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Rojo
-        uses: roblox/setup-rojo@v2
-        with:
-          version: 7.8.0
+        run: |
+          curl -fsSL https://github.com/rojo-rbx/rojo/releases/download/v7.8.0/rojo-7.8.0-linux-x86_64.zip -o /tmp/rojo.zip
+          unzip -o /tmp/rojo.zip -d /tmp/rojo
+          chmod +x /tmp/rojo/rojo
+          echo "/tmp/rojo" >> "$GITHUB_PATH"
 
       - name: Set up Luau
         run: |
-          curl -fsSL https://github.com/luau-lang/luau/releases/latest/download/luau-ubuntu.zip -o /tmp/luau.zip
+          curl -fsSL https://github.com/luau-lang/luau/releases/download/0.750/luau-ubuntu.zip -o /tmp/luau.zip
           unzip -o /tmp/luau.zip -d /tmp/luau
           chmod +x /tmp/luau/luau*
           echo "/tmp/luau" >> "$GITHUB_PATH"
 
       - name: Set up StyLua
         run: |
-          curl -fsSL https://github.com/JohnnyMorganz/StyLua/releases/latest/download/stylua-linux-x86_64.zip -o /tmp/stylua.zip
+          curl -fsSL https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-linux-x86_64.zip -o /tmp/stylua.zip
           unzip -o /tmp/stylua.zip -d /tmp/stylua
           chmod +x /tmp/stylua/stylua
           echo "/tmp/stylua" >> "$GITHUB_PATH"
